@@ -32,6 +32,8 @@
         autoAnswerChoices: true,
         autoAnswerJudges: true,
         autoAnswerFills: true,
+        autoStart: true,
+        darkMode: false,
     };
 
     // ========== 状态 ==========
@@ -457,6 +459,7 @@
                     padding: 10px 15px; box-shadow: 0 2px 12px rgba(0,0,0,0.3);
                     font-family: Arial, sans-serif; font-size: 14px;
                     max-width: 300px; opacity: 0.9; color: #333;
+                    cursor: move; user-select: none;
                 }
                 #UL_Panel:hover { opacity: 1; }
                 #UL_Panel .title { font-weight: bold; cursor: pointer; user-select: none; }
@@ -470,6 +473,32 @@
                 #UL_Panel .pause-btn { background: #ff6b6b; color: #fff; border: none; padding: 4px 12px; border-radius: 4px; cursor: pointer; margin-top: 8px; }
                 #UL_Panel .pause-btn:hover { background: #e55a5a; }
                 .hint { color: #888; font-size: 12px; margin-left: 5px; }
+
+                #UL_Panel.dark-mode {
+                    background: #1e1e1e;
+                    color: #ddd;
+                    border-color: #444;
+                }
+                #UL_Panel.dark-mode .title {
+                    color: #fff;
+                }
+                #UL_Panel.dark-mode hr {
+                    border-color: #444;
+                }
+                #UL_Panel.dark-mode .save-btn {
+                    background: #0088dd;
+                }
+                #UL_Panel.dark-mode .pause-btn {
+                    background: #cc4444;
+                }
+                #UL_Panel.dark-mode .hint {
+                    color: #888;
+                }
+                #UL_Panel.dark-mode input[type="number"] {
+                    background: #333;
+                    color: #ddd;
+                    border: 1px solid #555;
+                }
             `;
             document.head.appendChild(style);
 
@@ -485,6 +514,9 @@
                     <label><input type="checkbox" id="chkAutoMute" checked> 自动静音</label>
                     <label><input type="checkbox" id="chkAutoRate" checked> 自动调速</label>
                     <label>速率: <input type="number" id="inputSpeed" value="1.50" step="0.25" min="0.25" max="15.00"><span class="hint">最高15倍</span></label>
+                    <hr>
+                    <label><input type="checkbox" id="chkAutoStart" checked> 进入页面立即启动</label>
+                    <label><input type="checkbox" id="chkDarkMode"> 深色模式</label>
                     <hr>
                     <label><input type="checkbox" id="chkAutoAnswer" checked> 自动作答(总开关)</label>
                     <label style="padding-left:20px;"><input type="checkbox" id="chkShowAnswer" checked> 显示答案</label>
@@ -534,6 +566,9 @@
                         document.getElementById('chkAutoMute').checked = config.autoMute;
                         document.getElementById('chkAutoRate').checked = config.autoChangeRate;
                         document.getElementById('inputSpeed').value = config.speed;
+                        document.getElementById('chkAutoStart').checked = config.autoStart;
+                        document.getElementById('chkDarkMode').checked = config.darkMode;
+                        if (config.darkMode) panel.classList.add('dark-mode');
                         document.getElementById('chkAutoAnswer').checked = config.autoFillAnswer;
                         document.getElementById('chkShowAnswer').checked = config.autoShowAnswer;
                         document.getElementById('chkAnswerChoice').checked = config.autoAnswerChoices;
@@ -550,6 +585,8 @@
                     config.autoMute = document.getElementById('chkAutoMute').checked;
                     config.autoChangeRate = document.getElementById('chkAutoRate').checked;
                     config.speed = parseFloat(document.getElementById('inputSpeed').value) || DEFAULT_SPEED;
+                    config.autoStart = document.getElementById('chkAutoStart').checked;
+                    config.darkMode = document.getElementById('chkDarkMode').checked;
                     config.autoFillAnswer = document.getElementById('chkAutoAnswer').checked;
                     config.autoShowAnswer = document.getElementById('chkShowAnswer').checked;
                     config.autoAnswerChoices = document.getElementById('chkAnswerChoice').checked;
@@ -574,6 +611,15 @@
                     document.getElementById('chkAutoRate').checked = true;
                 }
             });
+                        document.getElementById('chkDarkMode').addEventListener('change', function() {
+                if (this.checked) {
+                    panel.classList.add('dark-mode');
+                } else {
+                    panel.classList.remove('dark-mode');
+                }
+                config.darkMode = this.checked;
+                localStorage.setItem('UL_Config', JSON.stringify(config));
+            });
 
             const speedInput = document.getElementById('inputSpeed');
             speedInput.addEventListener('change', function() {
@@ -582,6 +628,46 @@
                 if (val > 15) this.value = 15;
                 else if (val < 0.25) this.value = 0.25;
             });
+            // ========== 鼠标拖动面板 ==========
+            (function enableDrag() {
+                let isDragging = false;
+                let startX = 0, startY = 0;
+                let startLeft = 0, startTop = 0;
+
+                panel.addEventListener('mousedown', function(e) {
+                    // 点到按钮/输入框上时不触发拖拽，保证正常操作
+                    const tag = e.target.tagName.toLowerCase();
+                    if (tag === 'input' || tag === 'button' || tag === 'a' || tag === 'select' || tag === 'label') return;
+                    // 点到折叠按钮上也不拖拽
+                    if (e.target.classList.contains('toggle-btn')) return;
+
+                    isDragging = true;
+                    const rect = panel.getBoundingClientRect();
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    startLeft = rect.left;
+                    startTop = rect.top;
+
+                    // 从 right 定位切换到 left 定位，方便自由拖动
+                    panel.style.right = 'auto';
+                    panel.style.left = startLeft + 'px';
+                    panel.style.top = startTop + 'px';
+
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', function(e) {
+                    if (!isDragging) return;
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    panel.style.left = (startLeft + dx) + 'px';
+                    panel.style.top = (startTop + dy) + 'px';
+                });
+
+                document.addEventListener('mouseup', function() {
+                    isDragging = false;
+                });
+            })();
 
             log('控制面板加载完成');
         } catch(e) {
@@ -594,13 +680,22 @@
         try {
             buildPanel();
             startAntiIdle();
+
+            // 【新增】如果配置为"不立即启动"，进入页面就保持暂停
+            if (config.autoStart === false) {
+                scriptPaused = true;
+                if (pauseBtn) {
+                    pauseBtn.textContent = '已暂停，点击恢复';
+                }
+                log('根据配置：脚本已暂停，点击"已暂停，点击恢复"按钮启动');
+            }
+
             setTimeout(mainLoop, 2000);
             log('脚本初始化完成');
         } catch(e) {
             error('初始化失败: ' + e);
         }
     }
-
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
