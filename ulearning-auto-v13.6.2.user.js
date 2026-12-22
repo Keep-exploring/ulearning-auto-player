@@ -1,12 +1,12 @@
 // ==UserScript==
-// @name         优学院自动助手（v13.6.1 · 莞工 · 只刷可重复题目）
+// @name         优学院自动助手（v13.6.2 · 莞工 · 只刷可重复题目）
 // @namespace    https://github.com/Keep-exploring/ulearning-auto-player
-// @version      13.6.1
+// @version      13.6.2
 // @author       Keep-exploring
 // @homepageURL  https://github.com/Keep-exploring/ulearning-auto-player
 // @supportURL   https://github.com/Keep-exploring/ulearning-auto-player/issues
-// @updateURL    https://raw.githubusercontent.com/Keep-exploring/ulearning-auto-player/main/ulearning-auto-v13.6.1.user.js
-// @downloadURL  https://raw.githubusercontent.com/Keep-exploring/ulearning-auto-player/main/ulearning-auto-v13.6.1.user.js
+// @updateURL    https://raw.githubusercontent.com/Keep-exploring/ulearning-auto-player/main/ulearning-auto-v13.6.2.user.js
+// @downloadURL  https://raw.githubusercontent.com/Keep-exploring/ulearning-auto-player/main/ulearning-auto-v13.6.2.user.js
 // @license      MIT
 // @description  面向东莞理工学院（莞工）优学院 learnCourse 的自动化辅助脚本；仅供学习交流与技术研究，使用前请阅读仓库免责声明，谨慎使用，风险自担。
 // @match        *://*.ulearning.cn/learnCourse/*
@@ -16,7 +16,7 @@
 // ==/UserScript==
 
 /*
- * 优学院自动助手 v13.6.1
+ * 优学院自动助手 v13.6.2
  * 作者 / 官方仓库：Keep-exploring
  * GitHub：https://github.com/Keep-exploring/ulearning-auto-player
  *
@@ -24,7 +24,7 @@
  * 使用前请阅读仓库 README.md、DISCLAIMER.md 和 SECURITY.md。
  * 自动化脚本可能违反学校、课程或平台规则，使用风险自担。
  */
-/* ==================== v13.6.1 核心规则 ====================
+/* ==================== v13.6.2 核心规则 ====================
  *
  * 【刷题策略：先判断，再动手】
  *   1. 可重复刷（不限次数）       → 自动作答；未满分时点「重做」再答。
@@ -43,7 +43,7 @@
  *   题目页：兼容练习嵌在图文页里的情况（如“先看资料，下面 1~5 道练习”）。
  *   章节边界：平台“下一页 / 继续下一章”会落到被老师隐藏的章节；v13.1+ 会读取
  *   课程树，跳过 isHide 的章节/小节/页面，直接切到后面最近的可学习章节。
- *   倍速保持：v13.6.1 同时监听 play/playing/ratechange/loadedmetadata/seeked 等事件，
+ *   倍速保持：v13.6.2 同时监听 play/playing/ratechange/loadedmetadata/seeked 等事件，
  *   并在每个主循环重新校准 defaultPlaybackRate 与 playbackRate，防止平台播放器把倍速重置为 1x。
  * ======================================================== */
 
@@ -89,7 +89,7 @@
         try { if (W.__UL_V13__) W.__UL_V13__.status = text; } catch (e) { /* ignore */ }
     }
     try {
-        W.__UL_V13__ = { version: '13.6.1', logs: logHistory, status: currentStatusText, config: null };
+        W.__UL_V13__ = { version: '13.6.2', logs: logHistory, status: currentStatusText, config: null };
     } catch (e) { /* ignore */ }
 
     // ========== 配置 ==========
@@ -521,7 +521,7 @@
     /**
      * 把配置里的静音/倍速重新压到 video 元素上。
      * 优学院的播放器在切源、拖动进度、缓冲恢复、重新播放等时机会把 playbackRate 重置回 1.0；
-     * 只监听一次 play 不够，所以 v13.6.1 在多个媒体事件和主循环里都调用这里校准。
+     * 只监听一次 play 不够，所以 v13.6.2 在多个媒体事件和主循环里都调用这里校准。
      */
     function applyVideoPreferences(v, initial) {
         if (!v) return;
@@ -1521,7 +1521,7 @@
         }, 5000);
     }
 
-    // ========== 控制面板（v13.6.1：保留 v13.1 简洁列表式 + 使用说明入口 + 自动保存） ==========
+    // ========== 控制面板（v13.6.2：保留 v13.1 简洁列表式 + 使用说明入口 + 自动保存） ==========
     function syncDependentControls(panel) {
         // 自动作答下面的选项始终显示且可提前设置；关闭总开关时脚本只是不执行自动作答。
         ['chkAutoRedoWrong', 'chkShowAnswer', 'chkAnswerChoice', 'chkAnswerJudge', 'chkAnswerFill'].forEach(function (id) {
@@ -1778,8 +1778,9 @@
                 #UL_HelpMask .ul-help-toc { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 2px; }
                 #UL_HelpMask .ul-help-toc button { border:1px solid var(--uh-border); background:var(--uh-card); color:var(--uh-brand); border-radius:999px; padding:3px 10px; font-size:11.5px; cursor:pointer; font-family:inherit; }
                 #UL_HelpMask .ul-help-toc button:hover { background:var(--uh-brand-soft); border-color:var(--uh-brand); }
+                #UL_HelpMask .ul-help-body a { color:var(--uh-brand); text-decoration:underline; overflow-wrap:anywhere; }
             
-                /* ===== v13.6.1 简洁模式：常用项一屏显示，自动作答开启时才展开细节 ===== */
+                /* ===== v13.6.2 简洁模式：常用项一屏显示，自动作答开启时才展开细节 ===== */
                 #UL_Panel { width:322px; max-width:calc(100vw - 24px); max-height:calc(100vh - 36px); padding:10px 13px; display:flex; flex-direction:column;
                     background:#fff; color:#333; border:2px solid #00aaff; border-radius:9px; box-shadow:0 2px 12px rgba(0,0,0,.3);
                     font-family:Arial,"Microsoft YaHei",sans-serif; font-size:13px; line-height:1.42; opacity:.97; }
@@ -1817,7 +1818,7 @@
                 #UL_Panel input[type="number"] { width:62px; padding:3px 4px; border:1px solid #bbb; border-radius:4px; background:#fff; color:#333; font-family:inherit; font-size:13px; text-align:center; }
                 #UL_Panel.dark-mode input[type="number"] { background:#333; color:#ddd; border-color:#555; }
 
-                /* ===== v13.6.1 折叠栏：默认只看摘要，点哪一组展开哪一组 ===== */
+                /* ===== v13.6.2 折叠栏：默认只看摘要，点哪一组展开哪一组 ===== */
                 #UL_Panel details.ul-acc { border-top:1px solid #e5e5e5; margin:0; padding:0; }
                 #UL_Panel details.ul-acc:last-of-type { border-bottom:1px solid #e5e5e5; }
                 #UL_Panel.dark-mode details.ul-acc { border-color:#444; }
@@ -1844,7 +1845,7 @@
             panel.id = 'UL_Panel';
             panel.innerHTML = `
                 <div class="title">
-                    <span>优学院自动助手 v13.6.1</span>
+                    <span>优学院自动助手 v13.6.2</span>
                     <span class="title-actions">
                         <button type="button" class="help-btn" id="btnHelp" title="查看使用说明与工作原理">使用说明</button>
                         <span class="toggle-btn" title="收起面板">收起</span>
@@ -1889,18 +1890,29 @@
             helpMask.innerHTML = `
                 <div class="ul-help-panel" id="UL_HelpPanel" role="dialog" aria-modal="true" aria-label="优学院自动助手使用说明与原理">
                     <div class="ul-help-head">
-                        <div><div class="ul-help-title">使用说明与工作原理</div><div class="ul-help-sub">优学院自动助手 v13.6.1 · 自动刷课 / 只刷可重复题 / 倍速锁定</div></div>
+                        <div><div class="ul-help-title">使用说明与工作原理</div><div class="ul-help-sub">优学院自动助手 v13.6.2 · 自动刷课 / 只刷可重复题 / 倍速锁定</div></div>
                         <button type="button" class="ul-help-close" id="UL_HelpClose" aria-label="关闭说明">×</button>
                     </div>
                     <div class="ul-help-body">
                         <div class="ul-help-toc">
+                            <button type="button" data-target="ul-h-setup">安装准备</button>
                             <button type="button" data-target="ul-h-start">上手</button>
                             <button type="button" data-target="ul-h-policy">刷题规则</button>
                             <button type="button" data-target="ul-h-status">状态对照</button>
                             <button type="button" data-target="ul-h-faq">常见问题</button>
                             <button type="button" data-target="ul-h-privacy">数据隐私</button>
+                            <button type="button" data-target="ul-h-author">作者反馈</button>
                             <button type="button" data-target="ul-h-disclaimer">免责声明</button>
                         </div>
+                        <h3 id="ul-h-setup">安装前准备：开发者模式与允许用户脚本</h3>
+                        <div class="ul-help-tip warn"><b>只安装 Tampermonkey 还不够。</b>首次使用前，必须在浏览器扩展管理里完成下面两步，否则 Tampermonkey 可能不会执行任何用户脚本。</div>
+                        <ol>
+                            <li><b>打开开发者模式：</b>在地址栏打开 <code>edge://extensions</code>（Chrome 为 <code>chrome://extensions</code>），打开「开发人员模式 / Developer mode」。</li>
+                            <li><b>允许用户脚本：</b>找到 <b>Tampermonkey（篡改猴）→ 详细信息</b>，打开「允许用户脚本 / Allow user scripts」。</li>
+                            <li>装好 v13.6.2 后刷新或重新打开优学院课件页；如果面板仍未出现，回来检查以上两个开关以及 Tampermonkey 是否启用。</li>
+                        </ol>
+                        <div class="ul-help-tip">这些是浏览器和 Tampermonkey 的安全设置，脚本无权也不会替你自动打开。</div>
+
                         <h3 id="ul-h-start">一分钟上手</h3>
                         <ol>
                             <li>从课程章节列表点「继续学习」进入课件，脚本按面板设置自动运行。更新或重装脚本后，也请先返回章节列表再重新打开，不建议直接刷新学习页面。</li>
@@ -2010,6 +2022,14 @@
                             <li>暂停原因常见为：答案接口失败、答案格式无法识别、提交后仍有错、重做后状态异常、没有可学习章节。处理后可点面板恢复。</li>
                             <li>倍速过高可能被平台判定异常，建议按自己需要选择合理倍速；自动作答请结合课程规则自行评估使用。</li>
                         </ul>
+                        <h3 id="ul-h-author">作者、来源与反馈</h3>
+                        <ul>
+                            <li><b>作者：</b>Keep-exploring</li>
+                            <li><b>官方仓库：</b><a href="https://github.com/Keep-exploring/ulearning-auto-player" target="_blank" rel="noopener noreferrer">github.com/Keep-exploring/ulearning-auto-player</a></li>
+                            <li><b>问题反馈 / 优化建议：</b>欢迎通过 <a href="https://github.com/Keep-exploring/ulearning-auto-player/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> 联系作者；提交前请附脚本版本、浏览器版本、脱敏后的状态或日志、复现步骤。</li>
+                            <li>请勿在反馈中发送账号密码、Cookie、Token、学号、姓名或未打码的成绩/课程截图。</li>
+                            <li>请只从上述官方仓库获取和更新脚本；任何第三方修改、转载或二次打包版本均与作者无关。</li>
+                        </ul>
                         <h3 id="ul-h-disclaimer">免责声明</h3>
                         <p>本脚本仅用于学习交流与个人自动化技术研究，不是优学院官方或授权产品。脚本按页面可读取的数据模型运行，不保证与平台后续版本兼容，也不保证作答结果、成绩或学习记录准确有效。使用自动化脚本可能违反学校、课程或平台的管理规定，由此产生的学习记录异常、成绩无效、账号受限等风险由使用者自行承担；请在使用前了解并遵守相关规则。</p>
                     </div>
@@ -2049,7 +2069,7 @@
             copyDiagBtn.addEventListener('click', function () {
                 var diag = {
                     time: new Date().toISOString(),
-                    version: '13.6.1',
+                    version: '13.6.2',
                     site: location.hostname,
                     status: currentStatusText,
                     config: {
@@ -2206,7 +2226,7 @@
             })();
 
             setStatus('已加载，等待运行');
-            log('控制面板加载完成（v13.6.1 简洁列表式 + 使用说明）');
+            log('控制面板加载完成（v13.6.2 简洁列表式 + 使用说明）');
         } catch (e) {
             error('构建面板失败：' + e);
         }
@@ -2228,7 +2248,7 @@
                 setStatus('运行中');
             }
 
-            log('脚本 v13.6.1 初始化完成；当前页：' + (currentPageName() || pageKey || '未识别'));
+            log('脚本 v13.6.2 初始化完成；当前页：' + (currentPageName() || pageKey || '未识别'));
             setTimeout(mainLoop, 1200);
         } catch (e) {
             error('初始化失败：' + e);
