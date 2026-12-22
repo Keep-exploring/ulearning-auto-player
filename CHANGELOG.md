@@ -1,5 +1,13 @@
 # 更新记录
 
+## v13.6.1 — 2026-12-22
+
+- 仅更新脚本元数据与版本显示，核心播放、静音、调速、刷题/重做与跳过逻辑未改。
+- 增加作者 `Keep-exploring`、GitHub 官方仓库 `@namespace`、`@homepageURL`、`@supportURL`、`@license MIT`。
+- 增加 `@updateURL` / `@downloadURL`，指向公开仓库 `main` 分支的 `ulearning-auto-v13.6.1.user.js`。
+- 更新 `@name`、`@description`、面板与日志版本显示为 `v13.6.1`，并注明莞工适用范围和谨慎使用提示。
+- 同步更新 README、DISCLAIMER、SECURITY 中的版本号、文件名、自动更新说明与官方来源。
+
 ## v13.6 — 2026-12-22
 
 - 使用说明扩充：一分钟上手、成功状态与触发规则、适用范围与不支持场景、三种常用配置、状态提示对照表、常见问题 FAQ、数据与隐私、排查与日志、免责声明。
